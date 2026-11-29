@@ -1,0 +1,34 @@
+package abrigo.modelo;
+
+import java.time.LocalDate;
+
+public class Cachorro extends Animal {
+    private boolean adestrado;
+    private boolean precisaDePasseioDiario;
+
+    public Cachorro(String nome, String raca, int idade, Porte porte,
+        LocalDate dataResgate, boolean adestrado) {
+        super(nome, raca, idade, porte, dataResgate);
+        this.adestrado = adestrado;
+        this.precisaDePasseioDiario = true;
+    }
+
+    public boolean isAdestrado() { return adestrado; }
+    public void setAdestrado(boolean adestrado) { this.adestrado = adestrado; }
+    public boolean isPrecisaDePasseioDiario() { return precisaDePasseioDiario; }
+
+    @Override
+    public String getEspecie() { return "Cão"; }
+
+    @Override
+    public String emitirSom() { return "Au au!"; }
+
+    @Override
+    public String getCuidadosEspecificos() {
+        String texto = "Passeios diários e vacinas anuais (V10 e antirrábica).";
+        if (getPorte() == Porte.GRANDE) {
+            texto += " Precisa de espaço amplo ou quintal.";
+        }
+        return texto;
+    }
+}

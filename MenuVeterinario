@@ -1,0 +1,142 @@
+package abrigo.ui;
+
+import abrigo.excecoes.AbrigoException;
+import abrigo.excecoes.AnimalNaoEncontradoException;
+import abrigo.excecoes.DadosInvalidosException;
+import abrigo.interfaces.Relatorio;
+import abrigo.modelo.Animal;
+import abrigo.modelo.EstadoSaude;
+import abrigo.modelo.Veterinario;
+import abrigo.modelo.saude.Consulta;
+import abrigo.modelo.saude.Vacina;
+import java.time.LocalDate;
+import java.util.List;
+
+public class MenuVeterinario extends MenuUsuario {
+    private final Veterinario vet;
+
+    public MenuVeterinario(Contexto ctx, Veterinario vet) {
+        super(ctx);
+        this.vet = vet;
+    }
+
+    @Override
+    protected String getTitulo() { return "ÁREA DO VETERINÁRIO"; }
+
+    @Override
+    protected String[] getOpcoes() {
+        return new String[] {
+            "Consultar Animais",
+            "Registrar Atendimento",
+            "Atualizar Tratamento",
+            "Registrar Vacinação",
+            "Emitir Relatório Médico",
+            "Notificações (" + vet.getQuantidadeNaoLidas() + ")"
+        };
+    }
+
+    @Override
+    protected void tratarOpcao(int opcao) {
+        switch (opcao) {
+            case 1: consultarAnimais(); break;
+            case 2: registrarAtendimento(); break;
+            case 3: atualizarTratamento(); break;
+            case 4: registrarVacina(); break;
+            case 5: emitirRelatorio(); break;
+            case 6: new TelaNotificacoes(ctx).exibir(vet); break;
+            default: break;
+        }
+    }
+
+    private void consultarAnimais() {
+        Terminal.cabecalho("CONSULTAR ANIMAIS");
+        List<Animal> todos = ctx.getAnimais().getTodos();
+        if (todos.isEmpty()) {
+            System.out.println("Nenhum animal cadastrado.");
+            Terminal.pausar();
+            return;
+        }
+        Terminal.separador();
+        System.out.println(Rotulos.CABECALHO_TABELA);
+        Terminal.separador();
+        for (Animal a : todos) {
+            System.out.println(Rotulos.linhaAnimal(a) + " | " + Rotulos.saude(a.getEstadoSaude()));
+        }
+        Terminal.separador();
+
+        int id = Terminal.lerNumero("ID para ver detalhes (0 para voltar)");
+        if (id != 0) {
+            try {
+                new TelaDetalhesAnimal(ctx, vet).exibir(ctx.getAnimais().buscarPorId(id));
+            } catch (AnimalNaoEncontradoException e) {
+                Terminal.erro(e.getMessage());
+            }
+        }
+    }
+
+    private void registrarAtendimento() {
+        Terminal.cabecalho("REGISTRAR ATENDIMENTO");
+        try {
+            Animal animal = ctx.getAnimais().buscarPorId(Terminal.lerNumero("ID do animal"));
+            String motivo = Terminal.lerTexto("Motivo da consulta");
+            String diagnostico = Terminal.lerTexto("Diagnóstico");
+            ctx.getSaude().registrarConsulta(vet, animal,
+                    new Consulta(LocalDate.now(), vet.getCrmv(), motivo, diagnostico));
+            Terminal.sucesso("Atendimento registrado!");
+        } catch (AbrigoException | DadosInvalidosException e) {
+            Terminal.erro(e.getMessage());
+        }
+    }
+
+    private void atualizarTratamento() {
+        Terminal.cabecalho("ATUALIZAR TRATAMENTO");
+        try {
+            Animal animal = ctx.getAnimais().buscarPorId(Terminal.lerNumero("ID do animal"));
+            System.out.println("Estado atual: " + Rotulos.saude(animal.getEstadoSaude()) + "\n");
+
+            EstadoSaude[] estados = EstadoSaude.values();
+            for (int i = 0; i < estados.length; i++) {
+                System.out.println((i + 1) + " - " + Rotulos.saude(estados[i]));
+            }
+            int op = Terminal.lerOpcao();
+            if (op < 1 || op > estados.length) {
+                Terminal.erro("Opção inválida.");
+                return;
+            }
+            ctx.getSaude().atualizarEstadoSaude(vet, animal, estados[op - 1]);
+            Terminal.sucesso("Estado de saúde atualizado!");
+        } catch (AbrigoException e) {
+            Terminal.erro(e.getMessage());
+        }
+    }
+
+    private void registrarVacina() {
+        Terminal.cabecalho("REGISTRAR VACINAÇÃO");
+        try {
+            Animal animal = ctx.getAnimais().buscarPorId(Terminal.lerNumero("ID do animal"));
+            String nome = Terminal.lerTexto("Nome da vacina");
+            LocalDate data = Terminal.lerData("Data da aplicação");
+            LocalDate proxima = null;
+            if (Terminal.lerSimNao("Há próxima dose?")) {
+                proxima = Terminal.lerData("Data da próxima dose");
+            }
+            ctx.getSaude().registrarVacina(vet, animal, new Vacina(data, vet.getCrmv(), nome, proxima));
+            Terminal.sucesso("Vacina registrada!");
+        } catch (AbrigoException | DadosInvalidosException e) {
+            Terminal.erro(e.getMessage());
+        }
+    }
+
+    private void emitirRelatorio() {
+        Terminal.cabecalho("RELATÓRIO MÉDICO");
+        try {
+            Animal animal = ctx.getAnimais().buscarPorId(Terminal.lerNumero("ID do animal"));
+            Relatorio relatorio = ctx.getRelatorios().relatorioMedico(vet, animal);
+            System.out.println();
+            System.out.println(relatorio.gerar());
+            Terminal.pausar();
+        } catch (AbrigoException e) {
+            Terminal.erro(e.getMessage());
+        }
+    }
+}

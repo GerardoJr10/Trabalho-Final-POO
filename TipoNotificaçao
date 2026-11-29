@@ -1,0 +1,6 @@
+package abrigo.modelo;
+
+// Os cinco tipos de notificação pedidos no enunciado
+public enum TipoNotificacao {
+    NOVO_ANIMAL, EVENTO, VACINA, ADOCAO, AVISO_GERAL
+}

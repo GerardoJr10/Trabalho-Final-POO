@@ -1,0 +1,30 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.adocao.Adocao;
+import java.util.List;
+
+public class RelatorioAdocoesRealizadas extends RelatorioBase {
+    private final List<Adocao> adocoes;
+
+    public RelatorioAdocoesRealizadas(List<Adocao> adocoes) {
+        super("Adoções Realizadas");
+        this.adocoes = adocoes;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        if (adocoes.isEmpty()) {
+            return "Nenhuma adoção registrada.\n";
+        }
+        int devolvidas = 0;
+        StringBuilder sb = new StringBuilder();
+        for (Adocao ad : adocoes) {
+            sb.append(ad).append("\n");
+            if (!ad.isAtiva()) devolvidas++;
+        }
+        sb.append("\nTotal de adoções: ").append(adocoes.size()).append("\n");
+        sb.append("Adoções ativas: ").append(adocoes.size() - devolvidas).append("\n");
+        sb.append("Devoluções: ").append(devolvidas).append("\n");
+        return sb.toString();
+    }
+}

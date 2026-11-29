@@ -1,0 +1,6 @@
+package abrigo.interfaces;
+
+// Capacidade de atuar na saúde dos animais implementada pelo veterinário
+public interface ProfissionalSaude {
+    String getCrmv();
+}

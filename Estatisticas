@@ -1,0 +1,132 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import abrigo.modelo.Veterinario;
+import abrigo.modelo.Voluntario;
+import abrigo.modelo.adocao.Adocao;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Estatisticas extends RelatorioBase {
+    private final List<Animal> animais;
+    private final List<Adocao> adocoes;
+    private final List<Usuario> usuarios;
+
+    public Estatisticas(List<Animal> animais, List<Adocao> adocoes, List<Usuario> usuarios) {
+        super("Estatísticas Gerais");
+        this.animais = animais;
+        this.adocoes = adocoes;
+        this.usuarios = usuarios;
+    }
+
+    public int getTotalResgatados() { 
+        return animais.size(); 
+    }
+
+    public int getTotalAdotados() {
+        int total = 0;
+        for (Animal a : animais) {
+            if (a.isAdotado()) total++;
+        }
+        return total;
+    }
+
+    public int getTotalEmTratamento() {
+        int total = 0;
+        for (Animal a : animais) {
+            if (a.isEmTratamento()) total++;
+        }
+        return total;
+    }
+
+    public int getVoluntariosAtivos() {
+        int total = 0;
+        for (Usuario u : usuarios) {
+            if (u instanceof Voluntario && u.isAtivo()) total++;
+        }
+        return total;
+    }
+
+    public int getVeterinariosAtivos() {
+        int total = 0;
+        for (Usuario u : usuarios) {
+            if (u instanceof Veterinario && u.isAtivo()) total++;
+        }
+        return total;
+    }
+
+    // ---------- Taxas ----------
+
+    // Animais adotados em relação ao total cadastrado
+    public double getTaxaAdocao() {
+        if (animais.isEmpty()) return 0;
+        return getTotalAdotados() * 100.0 / animais.size();
+    }
+
+    // Adoções do mês em relação aos animais resgatados até o fim daquele mês
+    public double getTaxaAdocaoMensal(YearMonth mes) {
+        int resgatadosAteOMes = 0;
+        for (Animal a : animais) {
+            if (!YearMonth.from(a.getDataResgate()).isAfter(mes)) resgatadosAteOMes++;
+        }
+        int adocoesNoMes = 0;
+        for (Adocao ad : adocoes) {
+            if (YearMonth.from(ad.getDataAdocao()).equals(mes)) adocoesNoMes++;
+        }
+        if (resgatadosAteOMes == 0) return 0;
+        return adocoesNoMes * 100.0 / resgatadosAteOMes;
+    }
+
+    // Espécies mais resgatadas da maior para a menor
+
+    public Map<String, Integer> getEspeciesMaisResgatadas() {
+        Map<String, Integer> contagem = new HashMap<>();
+        for (Animal a : animais) {
+            String especie = a.getEspecie();
+            if (contagem.containsKey(especie)) {
+                contagem.put(especie, contagem.get(especie) + 1);
+            } else {
+                contagem.put(especie, 1);
+            }
+        }
+
+        List<Map.Entry<String, Integer>> entradas = new ArrayList<>(contagem.entrySet());
+        Collections.sort(entradas, (x, y) -> y.getValue() - x.getValue());
+
+        Map<String, Integer> ordenado = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> e : entradas) {
+            ordenado.put(e.getKey(), e.getValue());
+        }
+        return ordenado;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("%-26s%d%n", "Animais Cadastrados:", getTotalResgatados()));
+        sb.append(String.format("%-26s%d%n", "Animais Adotados:", getTotalAdotados()));
+        sb.append(String.format("%-26s%d%n", "Animais em Tratamento:", getTotalEmTratamento()));
+        sb.append(String.format("%-26s%d%n", "Voluntários Ativos:", getVoluntariosAtivos()));
+        sb.append(String.format("%-26s%d%n", "Veterinários Ativos:", getVeterinariosAtivos()));
+        sb.append("\n");
+        sb.append(String.format("%-26s%.1f%%%n", "Taxa de Adoção:", getTaxaAdocao()));
+        sb.append(String.format("%-26s%.1f%%%n", "Taxa de Adoção (mês):",
+                getTaxaAdocaoMensal(YearMonth.now())));
+
+        sb.append("\nEspécies mais resgatadas:\n");
+        Map<String, Integer> especies = getEspeciesMaisResgatadas();
+        if (especies.isEmpty()) {
+            sb.append("  Nenhuma.\n");
+        }
+        for (Map.Entry<String, Integer> e : especies.entrySet()) {
+            sb.append(String.format("  %-12s %d%n", e.getKey(), e.getValue()));
+        }
+        return sb.toString();
+    }
+}

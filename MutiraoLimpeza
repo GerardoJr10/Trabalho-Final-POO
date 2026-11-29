@@ -1,0 +1,37 @@
+package abrigo.modelo.evento;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class MutiraoLimpeza extends Evento {
+    private final String areaDoAbrigo;
+    private final List<String> materiaisNecessarios = new ArrayList<>();
+
+    public MutiraoLimpeza(String titulo, LocalDateTime dataHora, String local,
+                          int capacidade, String areaDoAbrigo) {
+        super(titulo, dataHora, local, capacidade);
+        this.areaDoAbrigo = areaDoAbrigo;
+    }
+
+    public void adicionarMaterial(String material) {
+        if (material != null && !material.isBlank()) {
+            materiaisNecessarios.add(material);
+        }
+    }
+
+    public String getAreaDoAbrigo() { return areaDoAbrigo; }
+
+    public List<String> getMateriaisNecessarios() {
+        return Collections.unmodifiableList(materiaisNecessarios);
+    }
+
+    @Override
+    public String getTipo() { return "Mutirão de Limpeza"; }
+
+    @Override
+    public String getDetalhes() {
+        return "Área: " + areaDoAbrigo + " | Materiais: " + materiaisNecessarios.size();
+    }
+}

@@ -1,0 +1,39 @@
+package abrigo.modelo.evento;
+
+import abrigo.excecoes.DadosInvalidosException;
+import java.time.LocalDateTime;
+
+public class EventoBeneficente extends Evento {
+    private final double metaArrecadacao;
+    private double valorArrecadado;
+
+    public EventoBeneficente(String titulo, LocalDateTime dataHora, String local,
+                             int capacidade, double metaArrecadacao) {
+        super(titulo, dataHora, local, capacidade);
+        if (metaArrecadacao <= 0)
+            throw new DadosInvalidosException("A meta de arrecadação deve ser positiva.");
+        this.metaArrecadacao = metaArrecadacao;
+    }
+
+    public void registrarArrecadacao(double valor) {
+        if (valor <= 0)
+            throw new DadosInvalidosException("O valor arrecadado deve ser positivo.");
+        this.valorArrecadado += valor;
+    }
+
+    public double getPercentualDaMeta() {
+        return (valorArrecadado / metaArrecadacao) * 100;
+    }
+
+    public double getMetaArrecadacao() { return metaArrecadacao; }
+    public double getValorArrecadado() { return valorArrecadado; }
+
+    @Override
+    public String getTipo() { return "Evento Beneficente"; }
+
+    @Override
+    public String getDetalhes() {
+        return String.format("Meta: R$ %.2f | Arrecadado: R$ %.2f (%.0f%%)",
+                metaArrecadacao, valorArrecadado, getPercentualDaMeta());
+    }
+}

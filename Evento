@@ -1,0 +1,107 @@
+package abrigo.modelo.evento;
+
+import abrigo.excecoes.DadosInvalidosException;
+import abrigo.excecoes.EventoEncerradoException;
+import abrigo.excecoes.EventoLotadoException;
+import abrigo.excecoes.InscricaoDuplicadaException;
+import abrigo.modelo.Voluntario;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public abstract class Evento {
+    private static int proximoId = 1;
+
+    private final int id;
+    private final int capacidade;
+    private final List<Voluntario> inscritos = new ArrayList<>();
+    private String titulo;
+    private String local;
+    private LocalDateTime dataHora;
+
+    protected Evento(String titulo, LocalDateTime dataHora, String local, int capacidade) {
+        if (titulo == null || titulo.isBlank())
+            throw new DadosInvalidosException("título do evento é obrigatório.");
+        if (local == null || local.isBlank())
+            throw new DadosInvalidosException("local do evento é obrigatório.");
+        if (dataHora == null)
+            throw new DadosInvalidosException("data do evento é obrigatória.");
+        if (capacidade <= 0)
+            throw new DadosInvalidosException("capacidade deve ser maior que zero.");
+
+        this.id = proximoId++;
+        this.titulo = titulo;
+        this.dataHora = dataHora;
+        this.local = local;
+        this.capacidade = capacidade;
+    }
+
+    public abstract String getTipo();
+    public abstract String getDetalhes();
+
+    public void inscrever(Voluntario voluntario)
+            throws EventoEncerradoException, InscricaoDuplicadaException, EventoLotadoException {
+        if (isEncerrado()) {
+            throw new EventoEncerradoException(titulo);
+        }
+        if (inscritos.contains(voluntario)) {
+            throw new InscricaoDuplicadaException(voluntario.getNome(), titulo);
+        }
+        if (inscritos.size() >= capacidade) {
+            throw new EventoLotadoException(titulo, capacidade);
+        }
+        inscritos.add(voluntario);
+        voluntario.registrarParticipacao(getTipo() + ": " + titulo);
+    }
+
+    public boolean isEncerrado() {
+        return dataHora.isBefore(LocalDateTime.now());
+    }
+
+    public int getId() { 
+        return id; 
+    }
+    public String getTitulo() {
+        return titulo; 
+    }
+    public String getLocal() {
+        return local; 
+    }
+    public LocalDateTime getDataHora() {
+        return dataHora; 
+    }
+    public int getCapacidade() {
+        return capacidade; 
+    }
+    //se inscreve pelo metodo inscrever
+    public List<Voluntario> getInscritos() {
+        return Collections.unmodifiableList(inscritos);
+    }
+
+    public void setTitulo(String titulo) {
+        if (titulo == null || titulo.isBlank())
+            throw new DadosInvalidosException("O título do evento é obrigatório.");
+        this.titulo = titulo;
+    }
+
+    public void setLocal(String local) {
+        if (local == null || local.isBlank())
+            throw new DadosInvalidosException("O local do evento é obrigatório.");
+        this.local = local;
+    }
+
+    public void setDataHora(LocalDateTime dataHora) {
+        if (dataHora == null)
+            throw new DadosInvalidosException("A data do evento é obrigatória.");
+        this.dataHora = dataHora;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%02d | %-20s | %-22s | %s | vagas: %d/%d | %s",
+                id, getTipo(), titulo, dataHora.toLocalDate(),
+                inscritos.size(), capacidade,
+                isEncerrado() ? "Encerrado" : "Aberto");
+    }
+}

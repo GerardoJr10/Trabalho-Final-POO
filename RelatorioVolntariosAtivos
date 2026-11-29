@@ -1,0 +1,33 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.Usuario;
+import abrigo.modelo.Voluntario;
+import java.util.List;
+
+public class RelatorioVoluntariosAtivos extends RelatorioBase {
+    private final List<Usuario> usuarios;
+
+    public RelatorioVoluntariosAtivos(List<Usuario> usuarios) {
+        super("Voluntários Ativos");
+        this.usuarios = usuarios;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        StringBuilder sb = new StringBuilder();
+        int total = 0;
+        for (Usuario u : usuarios) {
+            if (u instanceof Voluntario && u.isAtivo()) {
+                Voluntario v = (Voluntario) u;
+                total++;
+                sb.append(String.format("%02d | %-20s | participações: %d%n",
+                        v.getId(), v.getNome(), v.getHistoricoParticipacoes().size()));
+            }
+        }
+        if (total == 0) {
+            return "Nenhum voluntário ativo.\n";
+        }
+        sb.append("\nTotal de voluntários ativos: ").append(total).append("\n");
+        return sb.toString();
+    }
+}

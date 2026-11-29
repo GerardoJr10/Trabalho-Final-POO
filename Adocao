@@ -1,0 +1,48 @@
+package abrigo.modelo.adocao;
+
+import abrigo.excecoes.DevolucaoInvalidaException;
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import java.time.LocalDate;
+
+public class Adocao {
+    private static int proximoId = 1;
+
+    private final int id;
+    private final Animal animal;
+    private final Usuario adotante;
+    private final LocalDate dataAdocao;
+    private LocalDate dataDevolucao;
+    private String motivoDevolucao;
+
+    public Adocao(Animal animal, Usuario adotante) {
+        this.id = proximoId++;
+        this.animal = animal;
+        this.adotante = adotante;
+        this.dataAdocao = LocalDate.now();
+    }
+
+    public boolean isAtiva() { return dataDevolucao == null; }
+
+    public void registrarDevolucao(String motivo) throws DevolucaoInvalidaException {
+        if (!isAtiva()) {
+            throw new DevolucaoInvalidaException(animal.getNome());
+        }
+        this.dataDevolucao = LocalDate.now();
+        this.motivoDevolucao = motivo;
+    }
+
+    public int getId() { return id; }
+    public Animal getAnimal() { return animal; }
+    public Usuario getAdotante() { return adotante; }
+    public LocalDate getDataAdocao() { return dataAdocao; }
+    public LocalDate getDataDevolucao() { return dataDevolucao; }
+    public String getMotivoDevolucao() { return motivoDevolucao; }
+
+    @Override
+    public String toString() {
+        return String.format("#%d | %s -> %s | %s | %s", id, animal.getNome(),
+                adotante.getNome(), dataAdocao,
+                isAtiva() ? "Ativa" : "Devolvida em " + dataDevolucao);
+    }
+}

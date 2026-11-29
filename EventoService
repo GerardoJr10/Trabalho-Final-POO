@@ -1,0 +1,86 @@
+package abrigo.servico;
+
+import abrigo.excecoes.*;
+import abrigo.modelo.AdministradorAbrigo;
+import abrigo.modelo.Usuario;
+import abrigo.modelo.Voluntario;
+import abrigo.modelo.evento.Evento;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class EventoService {
+    private final List<Evento> eventos = new ArrayList<>();
+
+    // so o administrador gerencia eventos menu "Gerenciar Eventos"
+    public void criar(Usuario autor, Evento evento) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "criar evento");
+        eventos.add(evento);
+    }
+
+    public void cancelar(Usuario autor, int idEvento)
+            throws PermissaoNegadaException, EventoNaoEncontradoException {
+        exigirAdministrador(autor, "cancelar evento");
+        buscarPorId(idEvento).cancelar();
+    }
+
+    public void inscrever(Voluntario voluntario, int idEvento)
+            throws EventoNaoEncontradoException, EventoEncerradoException,
+                   InscricaoDuplicadaException, EventoLotadoException {
+        buscarPorId(idEvento).inscrever(voluntario);
+    }
+
+    public Evento buscarPorId(int id) throws EventoNaoEncontradoException {
+        for (Evento e : eventos) {
+            if (e.getId() == id) return e;
+        }
+        throw new EventoNaoEncontradoException(id);
+    }
+
+    // Eventos abertos, do mais próximo para o mais distante (usa Comparable)
+    public List<Evento> getProximosEventos() {
+        return eventos.stream()
+                .filter(Evento::isAberto)
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    // Relatório "Eventos Realizados"
+    public List<Evento> getEventosRealizados() {
+        return eventos.stream()
+                .filter(e -> e.isEncerrado() && !e.isCancelado())
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    public List<Evento> getEventosDoVoluntario(Voluntario v) {
+        return eventos.stream()
+                .filter(e -> e.getInscritos().contains(v))
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    // Alimenta as notificações de "próximos eventos"
+    public List<String> alertasDeEventos(int dias) {
+        LocalDateTime limite = LocalDateTime.now().plusDays(dias);
+        List<String> alertas = new ArrayList<>();
+        for (Evento e : getProximosEventos()) {
+            if (!e.getDataHora().isAfter(limite)) {
+                alertas.add(e.getTipo() + " \"" + e.getTitulo() + "\" em "
+                        + e.getDataHora().toLocalDate() + ", " + e.getLocal());
+            }
+        }
+        return alertas;
+    }
+
+    public List<Evento> getTodos() { return Collections.unmodifiableList(eventos); }
+
+    private void exigirAdministrador(Usuario autor, String acao) throws PermissaoNegadaException {
+        if (!(autor instanceof AdministradorAbrigo)) {
+            throw new PermissaoNegadaException(acao, autor.getTipo());
+        }
+    }
+}

@@ -1,0 +1,63 @@
+package abrigo.ui;
+
+import abrigo.excecoes.AbrigoException;
+import abrigo.excecoes.DadosInvalidosException;
+import abrigo.modelo.AdministradorAbrigo;
+
+public class MenuAdministrador extends MenuUsuario {
+    private final AdministradorAbrigo admin;
+
+    public MenuAdministrador(Contexto ctx, AdministradorAbrigo admin) {
+        super(ctx);
+        this.admin = admin;
+    }
+
+    @Override
+    protected String getTitulo() { return "ÁREA DO ADMINISTRADOR"; }
+
+    @Override
+    protected String[] getOpcoes() {
+        return new String[] {
+            "Gerenciar Animais",
+            "Gerenciar Usuários",
+            "Aprovar Adoções",
+            "Gerenciar Eventos",
+            "Relatórios",
+            "Estatísticas",
+            "Notificações (" + admin.getQuantidadeNaoLidas() + ")"
+        };
+    }
+
+    @Override
+    protected void tratarOpcao(int opcao) {
+        switch (opcao) {
+            case 1: new TelaGerenciarAnimais(ctx, admin).exibir(); break;
+            case 2: new TelaGerenciarUsuarios(ctx, admin).exibir(); break;
+            case 3: new TelaAprovarAdocoes(ctx, admin).exibir(); break;
+            case 4: new TelaGerenciarEventos(ctx, admin).exibir(); break;
+            case 5: new TelaRelatorios(ctx, admin).exibir(); break;
+            case 6: new TelaRelatorios(ctx, admin).exibirEstatisticas(); break;
+            case 7: notificacoes(); break;
+            default: break;
+        }
+    }
+
+    private void notificacoes() {
+        Terminal.cabecalho("NOTIFICAÇÕES");
+        Terminal.botao("1 - Ver notificações");
+        Terminal.botao("2 - Enviar aviso geral");
+        Terminal.botao("0 - Voltar");
+
+        int op = Terminal.lerOpcao();
+        if (op == 1) {
+            new TelaNotificacoes(ctx).exibir(admin);
+        } else if (op == 2) {
+            try {
+                ctx.getNotificacoes().enviarAvisoGeral(admin, Terminal.lerTexto("Aviso"));
+                Terminal.sucesso("Aviso enviado a todos os usuários.");
+            } catch (AbrigoException | DadosInvalidosException e) {
+                Terminal.erro(e.getMessage());
+            }
+        }
+    }
+}

@@ -1,0 +1,71 @@
+package abrigo.ui;
+
+import abrigo.interfaces.Menu;
+import abrigo.modelo.AdministradorAbrigo;
+import abrigo.modelo.Usuario;
+import abrigo.modelo.Veterinario;
+import abrigo.modelo.Voluntario;
+
+public class MenuPrincipal implements Menu {
+    private final Contexto ctx;
+
+    public MenuPrincipal(Contexto ctx) {
+        this.ctx = ctx;
+    }
+
+    @Override
+    public void executar() {
+        while (!ctx.isEncerrado()) {
+            Terminal.cabecalho("MENU PRINCIPAL");
+            System.out.println("1 - Fazer Login");
+            System.out.println("2 - Realizar Cadastro");
+            System.out.println("3 - Visualizar Animais Disponíveis");
+            System.out.println("4 - Sobre o Sistema");
+            System.out.println("0 - Encerrar Programa");
+
+            switch (Terminal.lerOpcao()) {
+                case 1: fazerLogin(); break;
+                case 2: new TelaCadastro(ctx).exibir(); break;
+                case 3: new TelaAnimaisDisponiveis(ctx, null).exibir(); break;
+                case 4: sobre(); break;
+                case 0:
+                    TelaEncerramento.despedida();
+                    Terminal.rodape();
+                    ctx.encerrar();
+                    break;
+                default: Terminal.erro("Opção inválida.");
+            }
+        }
+    }
+
+    private void fazerLogin() {
+        Usuario logado = new TelaLogin(ctx).exibir();
+        if (logado != null) {
+            abrirMenuDo(logado);
+        }
+    }
+
+    // Cada perfil abre o seu menu (todos implementam Menu)
+    private void abrirMenuDo(Usuario usuario) {
+        Menu menu;
+        if (usuario instanceof AdministradorAbrigo) {
+            menu = new MenuAdministrador(ctx, (AdministradorAbrigo) usuario);
+        } else if (usuario instanceof Veterinario) {
+            menu = new MenuVeterinario(ctx, (Veterinario) usuario);
+        } else {
+            menu = new MenuVoluntario(ctx, (Voluntario) usuario);
+        }
+        menu.executar();
+    }
+
+    private void sobre() {
+        Terminal.cabecalho("SOBRE O SISTEMA");
+        System.out.println("Sistema de Gerenciamento de Abrigos e");
+        System.out.println("Resgates de Animais.");
+        System.out.println();
+        System.out.println("Trabalho final de POO - CRT0007");
+        System.out.println("UFC - Campus Crateús");
+        Terminal.pausar();
+    }
+}
+

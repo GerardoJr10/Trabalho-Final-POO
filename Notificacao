@@ -1,0 +1,38 @@
+package abrigo.modelo;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class Notificacao {
+    private static int proximoId = 1;
+
+    private final int id;
+    private final TipoNotificacao tipo;
+    private final String mensagem;
+    private final LocalDateTime dataHora;
+    private boolean lida;
+
+    public Notificacao(TipoNotificacao tipo, String mensagem) {
+        this.id = proximoId++;
+        this.tipo = tipo;
+        this.mensagem = mensagem;
+        this.dataHora = LocalDateTime.now();
+        this.lida = false;
+    }
+
+    public void marcarComoLida() { this.lida = true; }
+
+    public int getId() { return id; }
+    public TipoNotificacao getTipo() { return tipo; }
+    public String getMensagem() { return mensagem; }
+    public LocalDateTime getDataHora() { return dataHora; }
+    public boolean isLida() { return lida; }
+
+    // Igual à tela do protótipo: [!] para não lida
+    @Override
+    public String toString() {
+        String marca = lida ? "[ ]" : "[!]";
+        String data = dataHora.format(DateTimeFormatter.ofPattern("dd/MM HH:mm"));
+        return marca + " " + mensagem + " (" + data + ")";
+    }
+}

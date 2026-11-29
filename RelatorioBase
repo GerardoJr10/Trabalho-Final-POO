@@ -1,0 +1,32 @@
+package abrigo.relatorio;
+
+import abrigo.interfaces.Relatorio;
+
+public abstract class RelatorioBase implements Relatorio {
+    private static final String LINHA = "=".repeat(48);
+
+    private final String titulo;
+
+    protected RelatorioBase(String titulo) {
+        this.titulo = titulo;
+    }
+
+    // Cada relatório monta só o seu conteúdo (polimorfismo)
+    protected abstract String montarCorpo();
+
+    @Override
+    public String gerar() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(LINHA).append("\n");
+        sb.append("   ").append(titulo.toUpperCase()).append("\n");
+        sb.append(LINHA).append("\n\n");
+        sb.append(montarCorpo());
+        sb.append("\n").append(LINHA).append("\n");
+        return sb.toString();
+    }
+
+    @Override
+    public String getTitulo() { 
+        return titulo; 
+    }
+}

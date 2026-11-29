@@ -1,0 +1,78 @@
+package abrigo.ui;
+
+import abrigo.excecoes.AnimalNaoEncontradoException;
+import abrigo.modelo.Animal;
+import abrigo.modelo.Voluntario;
+import abrigo.modelo.adocao.SolicitacaoAdocao;
+import java.util.List;
+
+public class MenuVoluntario extends MenuUsuario {
+    private final Voluntario voluntario;
+
+    public MenuVoluntario(Contexto ctx, Voluntario voluntario) {
+        super(ctx);
+        this.voluntario = voluntario;
+    }
+
+    @Override
+    protected String getTitulo() { return "ÁREA DO VOLUNTÁRIO"; }
+
+    @Override
+    protected String[] getOpcoes() {
+        return new String[] {
+            "Visualizar Animais Disponíveis",
+            "Solicitar Adoção",
+            "Consultar Minhas Solicitações",
+            "Participar de Eventos",
+            "Histórico de Participações",
+            "Notificações (" + voluntario.getQuantidadeNaoLidas() + ")"
+        };
+    }
+
+    @Override
+    protected void tratarOpcao(int opcao) {
+        switch (opcao) {
+            case 1: new TelaAnimaisDisponiveis(ctx, voluntario).exibir(); break;
+            case 2: solicitarAdocao(); break;
+            case 3: minhasSolicitacoes(); break;
+            case 4: new TelaEventos(ctx, voluntario).exibir(); break;
+            case 5: historico(); break;
+            case 6: new TelaNotificacoes(ctx).exibir(voluntario); break;
+            default: break;
+        }
+    }
+
+    private void solicitarAdocao() {
+        Terminal.cabecalho("SOLICITAR ADOÇÃO");
+        int id = Terminal.lerNumero("ID do animal");
+        try {
+            Animal animal = ctx.getAnimais().buscarPorId(id);
+            new TelaDetalhesAnimal(ctx, voluntario).solicitarAdocao(animal);
+        } catch (AnimalNaoEncontradoException e) {
+            Terminal.erro(e.getMessage());
+        }
+    }
+
+    private void minhasSolicitacoes() {
+        Terminal.cabecalho("MINHAS SOLICITAÇÕES");
+        List<SolicitacaoAdocao> lista = ctx.getAdocoes().getSolicitacoesDe(voluntario);
+        if (lista.isEmpty()) {
+            System.out.println("Você ainda não fez solicitações.");
+        }
+        for (SolicitacaoAdocao s : lista) {
+            System.out.println(s);
+        }
+        Terminal.pausar();
+    }
+
+    private void historico() {
+        Terminal.cabecalho("HISTÓRICO DE PARTICIPAÇÕES");
+        if (voluntario.getHistoricoParticipacoes().isEmpty()) {
+            System.out.println("Nenhuma participação registrada.");
+        }
+        for (String p : voluntario.getHistoricoParticipacoes()) {
+            System.out.println("- " + p);
+        }
+        Terminal.pausar();
+    }
+}

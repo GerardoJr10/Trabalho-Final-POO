@@ -1,0 +1,83 @@
+package abrigo.servico;
+
+import abrigo.excecoes.AnimalAdotadoNaoRemovivelException;
+import abrigo.excecoes.AnimalNaoEncontradoException;
+import abrigo.excecoes.PermissaoNegadaException;
+import abrigo.modelo.AdministradorAbrigo;
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class AnimalService {
+    private final List<Animal> animais = new ArrayList<>();
+
+    public void cadastrar(Usuario autor, Animal animal) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "cadastrar animal");
+        animais.add(animal);
+    }
+
+    public void editar(Usuario autor, int id, String nome, String raca, int idade)
+            throws PermissaoNegadaException, AnimalNaoEncontradoException {
+        exigirAdministrador(autor, "editar animal");
+        Animal a = buscarPorId(id);
+        a.setNome(nome);
+        a.setRaca(raca);
+        a.setIdade(idade);
+    }
+
+    //animal adotado não pode ser removido
+    public void remover(Usuario autor, int id)
+            throws PermissaoNegadaException, AnimalNaoEncontradoException,
+                   AnimalAdotadoNaoRemovivelException {
+        exigirAdministrador(autor, "remover animal");
+        Animal animal = buscarPorId(id);
+        if (animal.isAdotado()) {
+            throw new AnimalAdotadoNaoRemovivelException(animal.getNome());
+        }
+        animais.remove(animal);
+    }
+
+    public Animal buscarPorId(int id) throws AnimalNaoEncontradoException {
+        for (Animal a : animais) {
+            if (a.getId() == id) {
+                return a;
+            }
+        }
+        throw new AnimalNaoEncontradoException(id);
+    }
+
+    // Busca por nome ou raça, filtro de espécie 
+    public List<Animal> buscarDisponiveis(String texto, String especie) {
+        List<Animal> resultado = new ArrayList<>();
+        String busca = texto.toLowerCase();
+        for (Animal a : animais) {
+            if (!a.isDisponivel()) {
+                continue;
+            }
+            boolean okTexto = busca.isBlank()
+                    || a.getNome().toLowerCase().contains(busca)
+                    || a.getRaca().toLowerCase().contains(busca);
+            boolean okEspecie = especie.isBlank()
+                    || (especie.equals("Outros")
+                        ? !(a.getEspecie().equals("Cão") || a.getEspecie().equals("Gato"))
+                        : a.getEspecie().equalsIgnoreCase(especie));
+            if (okTexto && okEspecie) {
+                resultado.add(a);
+            }
+        }
+        return resultado;
+    }
+
+    // Visão da lista original RelatorioService e as telas dependem disso
+    public List<Animal> getTodos() {
+        return Collections.unmodifiableList(animais);
+    }
+
+    private void exigirAdministrador(Usuario autor, String acao) throws PermissaoNegadaException {
+        if (!(autor instanceof AdministradorAbrigo)) {
+            throw new PermissaoNegadaException(acao, autor.getTipo());
+        }
+    }
+}

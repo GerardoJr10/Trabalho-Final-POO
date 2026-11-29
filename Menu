@@ -1,0 +1,6 @@
+package abrigo.interfaces;
+
+// Contrato de qualquer menu do sistema principal e de cada perfil
+public interface Menu {
+    void executar();
+}

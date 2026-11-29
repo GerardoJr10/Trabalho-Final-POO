@@ -1,0 +1,38 @@
+package abrigo.ui;
+
+import abrigo.interfaces.Menu;
+
+// Estrutura comum dos menus de perfil. Cada perfil só informa título, opções e ações.
+public abstract class MenuUsuario implements Menu {
+    protected final Contexto ctx;
+
+    protected MenuUsuario(Contexto ctx) {
+        this.ctx = ctx;
+    }
+
+    protected abstract String getTitulo();
+    protected abstract String[] getOpcoes();      // opções 1..n (o 0 - Sair é automático)
+    protected abstract void tratarOpcao(int opcao);
+
+    @Override
+    public void executar() {
+        boolean sair = false;
+        while (!sair) {
+            Terminal.cabecalho(getTitulo());
+            String[] opcoes = getOpcoes();
+            for (int i = 0; i < opcoes.length; i++) {
+                System.out.println((i + 1) + " - " + opcoes[i]);
+            }
+            System.out.println("0 - Sair");
+
+            int opcao = Terminal.lerOpcao();
+            if (opcao == 0) {
+                sair = new TelaEncerramento(ctx).exibir();
+            } else if (opcao < 1 || opcao > opcoes.length) {
+                Terminal.erro("Opção inválida.");
+            } else {
+                tratarOpcao(opcao);
+            }
+        }
+    }
+}

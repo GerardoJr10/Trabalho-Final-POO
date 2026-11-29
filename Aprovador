@@ -1,0 +1,6 @@
+package abrigo.interfaces;
+
+// Capacidade de aprovar adoções implementada pelo administrador do abrigo
+public interface Aprovador {
+    boolean podeAprovarAdocao();
+}

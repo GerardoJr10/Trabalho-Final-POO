@@ -1,0 +1,49 @@
+package abrigo.servico;
+
+import abrigo.excecoes.PermissaoNegadaException;
+import abrigo.excecoes.VacinaDuplicadaException;
+import abrigo.modelo.*;
+import abrigo.modelo.saude.*;
+import abrigo.util.Constantes;
+import java.util.ArrayList;
+import java.util.List;
+
+public class SaudeService {
+
+    public void registrarConsulta(Usuario autor, Animal animal, Consulta consulta)
+            throws PermissaoNegadaException {
+        exigirPermissao(autor, "registrar consulta");
+        animal.getHistoricoMedico().adicionarRegistro(consulta);
+    }
+
+    public void registrarVacina(Usuario autor, Animal animal, Vacina vacina)
+            throws PermissaoNegadaException, VacinaDuplicadaException {
+        exigirPermissao(autor, "registrar vacina");
+        animal.getHistoricoMedico().adicionarVacina(vacina);
+    }
+
+    public void atualizarEstadoSaude(Usuario autor, Animal animal, EstadoSaude novoEstado)
+            throws PermissaoNegadaException {
+        exigirPermissao(autor, "atualizar estado de saúde");
+        animal.atualizarEstadoSaude(novoEstado);
+    }
+
+    // Alimenta as notificações de vacinas próximas do vencimento
+    public List<String> alertasDeVacina(List<Animal> animais) {
+        List<String> alertas = new ArrayList<>();
+        for (Animal a : animais) {
+            for (Vacina v : a.getHistoricoMedico()
+                    .getVacinasProximasDoVencimento(Constantes.DIAS_ALERTA_VACINA)) {
+                alertas.add(a.getNome() + ": vacina " + v.getNome()
+                        + " vence em " + v.getProximaDose());
+            }
+        }
+        return alertas;
+    }
+
+    private void exigirPermissao(Usuario autor, String acao) throws PermissaoNegadaException {
+        if (!autor.podeAlterarDadosMedicos()) {
+            throw new PermissaoNegadaException(acao, autor.getTipo());
+        }
+    }
+}

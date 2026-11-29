@@ -1,0 +1,118 @@
+package abrigo.servico;
+
+import abrigo.excecoes.*;
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import abrigo.modelo.adocao.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class AdocaoService {
+    private final List<SolicitacaoAdocao> solicitacoes = new ArrayList<>();
+    private final List<Adocao> adocoes = new ArrayList<>();
+
+    // animal indisponivel gera excecao e animal adotado nao recebe novas solicitacoes
+    public SolicitacaoAdocao solicitar(Usuario solicitante, Animal animal)
+            throws AnimalIndisponivelException, SolicitacaoDuplicadaException {
+
+        if (!animal.isDisponivel()) {
+            throw new AnimalIndisponivelException(animal.getId(), animal.getNome());
+        }
+        for (SolicitacaoAdocao s : solicitacoes) {
+            if (s.getAnimal() == animal && s.getSolicitante() == solicitante && s.isPendente()) {
+                throw new SolicitacaoDuplicadaException(animal.getNome());
+            }
+        }
+        SolicitacaoAdocao nova = new SolicitacaoAdocao(animal, solicitante);
+        solicitacoes.add(nova);
+        return nova;
+    }
+
+    //so administrador conclui uma adocao
+    public Adocao aprovar(Usuario autor, SolicitacaoAdocao solicitacao)
+            throws PermissaoNegadaException, AnimalIndisponivelException,
+                   SolicitacaoJaDecididaException {
+
+        exigirAprovador(autor, "aprovar adoção");
+        if (!solicitacao.isPendente()) {
+            throw new SolicitacaoJaDecididaException();
+        }
+
+        Animal animal = solicitacao.getAnimal();
+        animal.adotar();     // lanca exceção se o animal não estiver disponivel
+        solicitacao.aprovar();
+
+        Adocao adocao = new Adocao(animal, solicitacao.getSolicitante());
+        adocoes.add(adocao);
+
+        // Os demais candidatos do mesmo animal sao rejeitados automaticamente
+        for (SolicitacaoAdocao outra : solicitacoes) {
+            if (outra.getAnimal() == animal && outra.isPendente()) {
+                outra.rejeitar("Animal adotado por outro candidato.");
+            }
+        }
+        return adocao;
+    }
+    public List<Adocao> getAdocoesAtivas() {
+    List<Adocao> lista = new ArrayList<>();
+    for (Adocao a : adocoes) {
+        if (a.isAtiva()) lista.add(a);
+    }
+    return lista;
+    }
+    public List<SolicitacaoAdocao> getSolicitacoesPendentes() {
+    List<SolicitacaoAdocao> lista = new ArrayList<>();
+    for (SolicitacaoAdocao s : solicitacoes) {
+        if (s.isPendente()) lista.add(s);
+    }
+    return lista;
+    }
+
+    public void rejeitar(Usuario autor, SolicitacaoAdocao solicitacao, String motivo)
+            throws PermissaoNegadaException, SolicitacaoJaDecididaException {
+
+        exigirAprovador(autor, "rejeitar adoção");
+        if (!solicitacao.isPendente()) {
+            throw new SolicitacaoJaDecididaException();
+        }
+        solicitacao.rejeitar(motivo);
+    }
+
+    //devolução o animal volta a ficar disponível
+    public void devolver(Usuario autor, Adocao adocao, String motivo)
+            throws PermissaoNegadaException, DevolucaoInvalidaException {
+
+        exigirAprovador(autor, "registrar devolução");
+        adocao.registrarDevolucao(motivo);
+        adocao.getAnimal().registrarDevolucao();
+    }
+
+    // Controle de candidatos
+    public List<SolicitacaoAdocao> getCandidatos(Animal animal) {
+        List<SolicitacaoAdocao> lista = new ArrayList<>();
+        for (SolicitacaoAdocao s : solicitacoes) {
+            if (s.getAnimal() == animal && s.isPendente()) lista.add(s);
+        }
+        return lista;
+    }
+
+    public List<SolicitacaoAdocao> getSolicitacoesDe(Usuario usuario) {
+        List<SolicitacaoAdocao> lista = new ArrayList<>();
+        for (SolicitacaoAdocao s : solicitacoes) {
+            if (s.getSolicitante() == usuario) lista.add(s);
+        }
+        return lista;
+    }
+
+    // Historico completo nunca remove registros
+    public List<Adocao> getHistoricoAdocoes() {
+        return Collections.unmodifiableList(adocoes);
+    }
+
+    private void exigirAprovador(Usuario autor, String acao) throws PermissaoNegadaException {
+        if (!autor.podeAprovarAdocao()) {
+            throw new PermissaoNegadaException(acao, autor.getTipo());
+        }
+    }
+}

@@ -1,0 +1,74 @@
+package abrigo.servico;
+
+import abrigo.excecoes.PermissaoNegadaException;
+import abrigo.interfaces.Relatorio;
+import abrigo.modelo.AdministradorAbrigo;
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import abrigo.relatorio.Estatisticas;
+import abrigo.relatorio.RelatorioAdocoesRealizadas;
+import abrigo.relatorio.RelatorioAnimaisEmTratamento;
+import abrigo.relatorio.RelatorioAnimaisResgatados;
+import abrigo.relatorio.RelatorioEventosRealizados;
+import abrigo.relatorio.RelatorioMedico;
+import abrigo.relatorio.RelatorioVoluntariosAtivos;
+import java.util.List;
+
+public class RelatorioService {
+    private final List<Animal> animais;
+    private final List<Usuario> usuarios;
+    private final AdocaoService adocaoService;
+    private final EventoService eventoService;
+
+    public RelatorioService(List<Animal> animais, List<Usuario> usuarios,
+                            AdocaoService adocaoService, EventoService eventoService) {
+        this.animais = animais;
+        this.usuarios = usuarios;
+        this.adocaoService = adocaoService;
+        this.eventoService = eventoService;
+    }
+
+    public Relatorio animaisResgatados(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "emitir relatório de animais resgatados");
+        return new RelatorioAnimaisResgatados(animais);
+    }
+
+    public Relatorio adocoesRealizadas(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "emitir relatório de adoções");
+        return new RelatorioAdocoesRealizadas(adocaoService.getHistoricoAdocoes());
+    }
+
+    public Relatorio animaisEmTratamento(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "emitir relatório de animais em tratamento");
+        return new RelatorioAnimaisEmTratamento(animais);
+    }
+
+    public Relatorio voluntariosAtivos(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "emitir relatório de voluntários");
+        return new RelatorioVoluntariosAtivos(usuarios);
+    }
+
+    public Relatorio eventosRealizados(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "emitir relatório de eventos");
+        return new RelatorioEventosRealizados(eventoService.getEventosRealizados());
+    }
+
+    public Estatisticas estatisticas(Usuario autor) throws PermissaoNegadaException {
+        exigirAdministrador(autor, "ver estatísticas");
+        return new Estatisticas(animais, adocaoService.getHistoricoAdocoes(), usuarios);
+    }
+
+    // Veterinário (ou administrador) emite o relatório médico de um animal
+    public Relatorio relatorioMedico(Usuario autor, Animal animal) throws PermissaoNegadaException {
+        if (!autor.podeAlterarDadosMedicos() && !(autor instanceof AdministradorAbrigo)) {
+            throw new PermissaoNegadaException("emitir relatório médico", autor.getTipo());
+        }
+        return new RelatorioMedico(animal);
+    }
+
+    private void exigirAdministrador(Usuario autor, String acao) throws PermissaoNegadaException {
+        if (!(autor instanceof AdministradorAbrigo)) {
+            throw new PermissaoNegadaException(acao, autor.getTipo());
+        }
+    }
+}

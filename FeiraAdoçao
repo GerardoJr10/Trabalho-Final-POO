@@ -1,0 +1,38 @@
+package abrigo.modelo.evento;
+
+import abrigo.excecoes.AnimalIndisponivelException;
+import abrigo.modelo.Animal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class FeiraAdocao extends Evento {
+    private final List<Animal> animaisExpostos = new ArrayList<>();
+
+    public FeiraAdocao(String titulo, LocalDateTime dataHora, String local, int capacidade) {
+        super(titulo, dataHora, local, capacidade);
+    }
+
+    // Só animais disponíveis podem ir para a feira
+    public void adicionarAnimal(Animal animal) throws AnimalIndisponivelException {
+        if (!animal.isDisponivel()) {
+            throw new AnimalIndisponivelException(animal.getId(), animal.getNome());
+        }
+        if (!animaisExpostos.contains(animal)) {
+            animaisExpostos.add(animal);
+        }
+    }
+
+    public List<Animal> getAnimaisExpostos() {
+        return Collections.unmodifiableList(animaisExpostos);
+    }
+
+    @Override
+    public String getTipo() { return "Feira de Adoção"; }
+
+    @Override
+    public String getDetalhes() {
+        return "Animais expostos: " + animaisExpostos.size();
+    }
+}

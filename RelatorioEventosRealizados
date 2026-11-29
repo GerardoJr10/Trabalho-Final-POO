@@ -1,0 +1,30 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.evento.Evento;
+import java.util.List;
+
+public class RelatorioEventosRealizados extends RelatorioBase {
+    private final List<Evento> eventos;
+
+    public RelatorioEventosRealizados(List<Evento> eventos) {
+        super("Eventos Realizados");
+        this.eventos = eventos;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        if (eventos.isEmpty()) {
+            return "Nenhum evento realizado.\n";
+        }
+        StringBuilder sb = new StringBuilder();
+        int participacoes = 0;
+        for (Evento e : eventos) {
+            sb.append(e).append("\n");
+            sb.append("     ").append(e.getDetalhes()).append("\n");
+            participacoes += e.getInscritos().size();
+        }
+        sb.append("\nTotal de eventos: ").append(eventos.size()).append("\n");
+        sb.append("Total de participações: ").append(participacoes).append("\n");
+        return sb.toString();
+    }
+}

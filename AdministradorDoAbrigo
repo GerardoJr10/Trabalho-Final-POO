@@ -1,0 +1,42 @@
+package abrigo.modelo;
+
+import abrigo.interfaces.Aprovador;
+
+public class AdministradorAbrigo extends Usuario implements Aprovador {
+    private String cargo;
+
+    public AdministradorAbrigo(String nome, String email, String senha,
+                               String cpf, String cargo) {
+        super(nome, email, senha, cpf);
+        this.cargo = cargo;
+    }
+
+    //Permissões 
+
+    @Override
+    public String getTipo() { return "Administrador"; }
+
+    @Override
+    public boolean podeAprovarAdocao() { 
+        return true; 
+    }
+
+    @Override
+    public boolean podeAlterarDadosMedicos() { 
+        return false; 
+    }
+
+    public void desativarUsuario(Usuario alvo) {
+        alvo.desativar();
+    }
+    public void ativarUsuario(Usuario alvo) {
+        alvo.ativar();
+    }
+
+    public String getCargo() { 
+        return cargo; 
+    }
+    public void setCargo(String cargo) { 
+        this.cargo = cargo;         
+    }
+}

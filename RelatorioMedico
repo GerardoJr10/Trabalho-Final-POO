@@ -1,0 +1,39 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.Animal;
+import abrigo.modelo.saude.HistoricoMedico;
+import abrigo.modelo.saude.RegistroMedico;
+
+public class RelatorioMedico extends RelatorioBase {
+    private final Animal animal;
+
+    public RelatorioMedico(Animal animal) {
+        super("Relatório Médico - " + animal.getNome());
+        this.animal = animal;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        HistoricoMedico historico = animal.getHistoricoMedico();
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Animal: ").append(animal.getNome())
+          .append(" (").append(animal.getEspecie()).append(", ")
+          .append(animal.getRaca()).append(")\n");
+        sb.append("Estado de saúde: ").append(animal.getEstadoSaude()).append("\n");
+        sb.append("Tratamento ativo: ")
+          .append(historico.temTratamentoAtivo() ? "sim" : "não").append("\n");
+        sb.append("Medicamentos em uso: ")
+          .append(historico.getMedicamentosEmUso().size()).append("\n\n");
+
+        sb.append("Histórico:\n");
+        if (historico.getRegistros().isEmpty()) {
+            sb.append("  Nenhum registro médico.\n");
+        } else {
+            for (RegistroMedico r : historico.getRegistros()) {
+                sb.append("  ").append(r).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+}

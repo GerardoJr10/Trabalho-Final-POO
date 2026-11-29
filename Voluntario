@@ -1,0 +1,27 @@
+package abrigo.modelo;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+public class Voluntario extends Usuario {
+    private List<String> historicoParticipacoes = new ArrayList<>();
+
+    public Voluntario(String nome, String email, String senha) {
+        super(nome, email, senha);
+    }
+    public List<String> getHistoricoParticipacoes() {
+    return Collections.unmodifiableList(historicoParticipacoes);
+    }
+
+    @Override public String getTipo() { 
+        return "Voluntário"; 
+    }
+    @Override public boolean podeAprovarAdocao() { 
+        return false; 
+    }
+    @Override public boolean podeAlterarDadosMedicos() { 
+        return false; 
+    }
+
+    @Override public void exibirMenu() {}
+}

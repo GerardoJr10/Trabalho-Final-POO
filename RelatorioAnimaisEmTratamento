@@ -1,0 +1,32 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.Animal;
+import java.util.List;
+
+public class RelatorioAnimaisEmTratamento extends RelatorioBase {
+    private final List<Animal> animais;
+
+    public RelatorioAnimaisEmTratamento(List<Animal> animais) {
+        super("Animais em Tratamento");
+        this.animais = animais;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        StringBuilder sb = new StringBuilder();
+        int total = 0;
+        for (Animal a : animais) {
+            if (a.isEmTratamento()) {
+                total++;
+                sb.append(String.format("%02d | %-10s | %-6s | saúde: %s | medicamentos em uso: %d%n",
+                        a.getId(), a.getNome(), a.getEspecie(), a.getEstadoSaude(),
+                        a.getHistoricoMedico().getMedicamentosEmUso().size()));
+            }
+        }
+        if (total == 0) {
+            return "Nenhum animal em tratamento.\n";
+        }
+        sb.append("\nTotal em tratamento: ").append(total).append("\n");
+        return sb.toString();
+    }
+}

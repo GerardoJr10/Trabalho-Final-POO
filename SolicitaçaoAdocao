@@ -1,0 +1,53 @@
+package abrigo.modelo.adocao;
+
+import abrigo.modelo.Animal;
+import abrigo.modelo.Usuario;
+import java.time.LocalDate;
+
+public class SolicitacaoAdocao {
+    private static int proximoId = 1;
+
+    private final int id;
+    private final Animal animal;
+    private final Usuario solicitante;
+    private final LocalDate dataSolicitacao;
+    private StatusSolicitacao status;
+    private LocalDate dataDecisao;
+    private String motivoRejeicao;
+
+    public SolicitacaoAdocao(Animal animal, Usuario solicitante) {
+        this.id = proximoId++;
+        this.animal = animal;
+        this.solicitante = solicitante;
+        this.dataSolicitacao = LocalDate.now();
+        this.status = StatusSolicitacao.PENDENTE;
+    }
+
+    public boolean isPendente() { return status == StatusSolicitacao.PENDENTE; }
+
+    // A permissão é checada no AdocaoService; aqui só muda o estado
+    public void aprovar() {
+        this.status = StatusSolicitacao.APROVADA;
+        this.dataDecisao = LocalDate.now();
+    }
+
+    public void rejeitar(String motivo) {
+        this.status = StatusSolicitacao.REJEITADA;
+        this.dataDecisao = LocalDate.now();
+        this.motivoRejeicao = motivo;
+    }
+
+    public int getId() { return id; }
+    public Animal getAnimal() { return animal; }
+    public Usuario getSolicitante() { return solicitante; }
+    public LocalDate getDataSolicitacao() { return dataSolicitacao; }
+    public StatusSolicitacao getStatus() { return status; }
+    public LocalDate getDataDecisao() { return dataDecisao; }
+    public String getMotivoRejeicao() { return motivoRejeicao; }
+
+    @Override
+    public String toString() {
+        return String.format("#%d | %s | %s | %s",
+                id, animal.getNome(), solicitante.getNome(), status);
+    }
+}

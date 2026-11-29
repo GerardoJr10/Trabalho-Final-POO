@@ -1,0 +1,23 @@
+package abrigo.modelo;
+
+import abrigo.excecoes.DadosInvalidosException;
+import java.time.LocalDate;
+
+public class OutroAnimal extends Animal {
+    private final String especie;
+
+    public OutroAnimal(String especie, String nome, String raca, int idade,
+                       Porte porte, LocalDate dataResgate) {
+        super(nome, raca, idade, porte, dataResgate);
+        if (especie == null || especie.isBlank()) {
+            throw new DadosInvalidosException("a especie e obrigatória.");
+        }
+        this.especie = especie;
+    }
+
+    @Override public String getEspecie() { return especie; }
+    @Override public String emitirSom() { return " "; }
+    @Override public String getCuidadosEspecificos() {
+        return "Cuidados conforme a especie (" + especie + "). Consulte o veterinario.";
+    }
+}

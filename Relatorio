@@ -1,0 +1,7 @@
+package abrigo.interfaces;
+
+// Contrato de qualquer relatório: a tela só precisa chamar gerar()
+public interface Relatorio {
+    String getTitulo();
+    String gerar();
+}

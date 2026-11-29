@@ -1,0 +1,29 @@
+package abrigo.relatorio;
+
+import abrigo.modelo.Animal;
+import abrigo.util.FormatadorData;
+import java.util.List;
+
+public class RelatorioAnimaisResgatados extends RelatorioBase {
+    private final List<Animal> animais;
+
+    public RelatorioAnimaisResgatados(List<Animal> animais) {
+        super("Animais Resgatados");
+        this.animais = animais;
+    }
+
+    @Override
+    protected String montarCorpo() {
+        if (animais.isEmpty()) {
+            return "Nenhum animal cadastrado.\n";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Animal a : animais) {
+            sb.append(String.format("%02d | %-10s | %-6s | resgate: %s | %s%n",
+                    a.getId(), a.getNome(), a.getEspecie(),
+                    FormatadorData.formatar(a.getDataResgate()), a.getStatus()));
+        }
+        sb.append("\nTotal de animais resgatados: ").append(animais.size()).append("\n");
+        return sb.toString();
+    }
+}

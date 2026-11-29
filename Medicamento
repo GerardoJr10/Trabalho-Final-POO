@@ -1,0 +1,47 @@
+package abrigo.modelo.saude;
+
+import java.time.LocalDate;
+
+public class Medicamento extends RegistroMedico {
+    private final String nome;
+    private final String dose;
+    private final String frequencia;
+    private LocalDate dataFim;   // null = uso contínuo
+
+    // "data" da superclasse e a data de inicio do medicamento
+    public Medicamento(LocalDate dataInicio, String crmv, String nome,
+                       String dose, String frequencia, LocalDate dataFim) {
+        super(dataInicio, crmv, null);
+        this.nome = nome;
+        this.dose = dose;
+        this.frequencia = frequencia;
+        this.dataFim = dataFim;
+    }
+
+    public boolean isEmUso() {
+        return dataFim == null || !dataFim.isBefore(LocalDate.now());
+    }
+
+    public void encerrar(LocalDate fim) { this.dataFim = fim; }
+
+    public String getNome() { 
+        return nome; 
+    }
+    public String getDose() { 
+        return dose; 
+    }
+    public String getFrequencia() {
+         return frequencia; 
+        }
+    public LocalDate getDataFim() { 
+        return dataFim; 
+    }
+
+    @Override
+    public String getTipo() { return "Medicamento"; }
+
+    @Override
+    public String getResumo() {
+        return nome + " " + dose + " (" + frequencia + ")" + (isEmUso() ? " [em uso]" : " [encerrado]");
+    }
+}

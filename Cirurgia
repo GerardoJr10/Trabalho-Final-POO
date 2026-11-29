@@ -1,0 +1,26 @@
+package abrigo.modelo.saude;
+
+import java.time.LocalDate;
+
+public class Cirurgia extends RegistroMedico {
+    private final String procedimento;
+    private String posOperatorio;
+
+    public Cirurgia(LocalDate data, String crmv, String procedimento, String posOperatorio) {
+        super(data, crmv, null);
+        this.procedimento = procedimento;
+        this.posOperatorio = posOperatorio;
+    }
+
+    public String getProcedimento() { return procedimento; }
+    public String getPosOperatorio() { return posOperatorio; }
+    public void setPosOperatorio(String posOperatorio) { this.posOperatorio = posOperatorio; }
+
+    @Override
+    public String getTipo() { return "Cirurgia"; }
+
+    @Override
+    public String getResumo() {
+        return procedimento + (posOperatorio == null ? "" : " | Pós-op: " + posOperatorio);
+    }
+}

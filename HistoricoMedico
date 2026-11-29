@@ -1,0 +1,59 @@
+package abrigo.modelo.saude;
+
+import abrigo.excecoes.VacinaDuplicadaException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class HistoricoMedico {
+    private final List<RegistroMedico> registros = new ArrayList<>();
+
+    // Vacina tem método próprio porque tem uma regra de negócio
+    public void adicionarVacina(Vacina nova) throws VacinaDuplicadaException {
+        for (Vacina existente : getVacinas()) {
+            boolean mesmoNome = existente.getNome().equalsIgnoreCase(nova.getNome());
+            boolean mesmaData = existente.getData().equals(nova.getData());
+            if (mesmoNome && mesmaData) {
+                throw new VacinaDuplicadaException(nova.getNome(), nova.getData());
+            }
+        }
+        registros.add(nova);
+    }
+
+    // Consulta, medicamento, cirurgia e tratamento
+    public void adicionarRegistro(RegistroMedico registro) {
+        registros.add(registro);
+    }
+
+    // Lista imutável: ninguém de fora altera sem passar pelos métodos acima
+    public List<RegistroMedico> getRegistros() {
+        return Collections.unmodifiableList(registros);
+    }
+
+    public List<Vacina> getVacinas() {
+        return registros.stream()
+                .filter(r -> r instanceof Vacina)
+                .map(r -> (Vacina) r)
+                .collect(Collectors.toList());
+    }
+
+    public List<Vacina> getVacinasProximasDoVencimento(int dias) {
+        return getVacinas().stream()
+                .filter(v -> v.venceEmAte(dias))
+                .collect(Collectors.toList());
+    }
+
+    public List<Medicamento> getMedicamentosEmUso() {
+        return registros.stream()
+                .filter(r -> r instanceof Medicamento)
+                .map(r -> (Medicamento) r)
+                .filter(Medicamento::isEmUso)
+                .collect(Collectors.toList());
+    }
+
+    public boolean temTratamentoAtivo() {
+        return registros.stream()
+                .anyMatch(r -> r instanceof Tratamento && ((Tratamento) r).isAtivo());
+    }
+}

@@ -1,0 +1,30 @@
+package abrigo.modelo.saude;
+
+import java.time.LocalDate;
+
+public class Tratamento extends RegistroMedico {
+    private final String descricao;
+    private LocalDate dataFim;
+
+    public Tratamento(LocalDate dataInicio, String crmv, String descricao) {
+        super(dataInicio, crmv, null);
+        this.descricao = descricao;
+    }
+
+    public boolean isAtivo() { 
+        return dataFim == null; 
+    }
+
+    public void encerrar(LocalDate fim) { this.dataFim = fim; }
+
+    public String getDescricao() { return descricao; }
+    public LocalDate getDataFim() { return dataFim; }
+
+    @Override
+    public String getTipo() { return "Tratamento"; }
+
+    @Override
+    public String getResumo() {
+        return descricao + (isAtivo() ? " [ativo]" : " [encerrado em " + dataFim + "]");
+    }
+}

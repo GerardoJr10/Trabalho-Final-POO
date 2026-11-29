@@ -1,0 +1,121 @@
+package abrigo.modelo.animal;
+
+import abrigo.modelo.saude.HistoricoMedico;
+import abrigo.excecoes.AnimalEmTratamentoCriticoException;
+import abrigo.excecoes.AnimalIndisponivelException;
+import abrigo.excecoes.DadosInvalidosException;
+import java.time.LocalDate;
+
+public class Animal {
+    private static int proximoId = 1;
+
+    private String nome;
+    private String especie;
+    private String raca; 
+    private int idade;
+    private String porte;
+    private String estadoDeSaude;
+    boolean statusDeAdocao;
+
+    protected Animal(String nome, String especie, String raca, int idade, String porte, String estadoDeSaude, boolean statusDeAdocao){
+            this.setNome(nome);
+            this.especie = especie;
+            this.raca = raca;
+            this.setIdade(idade);
+            this.porte = porte;
+            this.estadoDeSaude = estadoDeSaude;
+            this.statusDeAdocao = statusDeAdocao;
+    }
+
+    public void adotar() throws AnimalIndisponivelException {
+        if (status != StatusAdocao.DISPONIVEL) {
+            throw new AnimalIndisponivelException(id, nome);
+        }
+        this.status = StatusAdocao.ADOTADO;
+    }
+    public void disponibilizarParaAdocao() throws AnimalEmTratamentoCriticoException {
+        if (estadoSaude == EstadoSaude.TRATAMENTO_CRITICO) {
+            throw new AnimalEmTratamentoCriticoException(nome);
+        }
+        this.status = StatusAdocao.DISPONIVEL;
+    }
+    public void registrarDevolucao() {
+        if (status == StatusAdocao.ADOTADO) {
+            this.status = StatusAdocao.DISPONIVEL;
+        }
+    }
+
+    public boolean isAdotado()      {
+        return status == StatusAdocao.ADOTADO; }
+    public boolean isDisponivel()   {
+        return status == StatusAdocao.DISPONIVEL; 
+    }
+
+    private final HistoricoMedico historicoMedico = new HistoricoMedico();
+    public abstract String getEspecie();
+    public abstract String emitirSom();
+    public abstract String getCuidadosEspecificos();
+
+    public void liberar() {
+        if (condicao == estadoDeSaude.Critico) {
+            throw new AnimalIndisponivelException("Condição crítica: não pode ser liberado.");
+        }
+        this.statusDeAdocao = false;
+    }
+
+    public String getNome(){
+        return nome;
+    }
+    public void setNome(String nome){
+        if(nome == null || nome.isEmpty()){
+            throw new IllegalArgumentException("nome Invalido");
+        }
+        this.nome = nome;
+    }
+    public String getEspecie(){
+        return especie;
+    }
+    public String getRaca(){
+        return raca;
+    }
+    public void setRaca(String raca){
+        this.raca = (raca == null || raca.isBlank()) ? "SRD" : raca;
+    }
+    public String getIdade(){
+        return idade;
+    }
+    public void setIdade(int idade){
+        if(idade < 0){
+            throw new IllegalArgumentException("idade nao pode ser negativa");
+        }
+        this.idade = idade;
+    }
+    public String getPorte(){
+        return porte;
+    }
+    public void setPorte(Porte porte){
+        this.porte = porte;
+    }
+    public String getEstadoDeSaude(){
+        return estadoDeSaude;
+    }
+    public boolean getStatusDeAdocao(){
+        return statusDeAdocao;
+    }
+    public HistoricoMedico getHistoricoMedico() { 
+        return historicoMedico; 
+    }
+
+    public void atualizarEstadoSaude(EstadoSaude novoEstado) {
+    this.estadoSaude = novoEstado;
+    if (novoEstado == EstadoSaude.EM_TRATAMENTO
+            || novoEstado == EstadoSaude.TRATAMENTO_CRITICO) {
+        if (status == StatusAdocao.DISPONIVEL) status = StatusAdocao.EM_TRATAMENTO;        
+        }
+    }
+    @Override
+    public String toString() {
+        return String.format("%02d | %-10s | %-6s | %d ano(s) | %s",
+                id, nome, getEspecie(), idade, status);
+    }
+}

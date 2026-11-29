@@ -1,0 +1,146 @@
+package abrigo.modelo.usuario;
+
+import java.time.LocalDate;
+import abrigo.util.Constantes;
+import abrigo.util.Validador;
+import abrigo.excecoes.DadosInvalidosException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public abstract class Usuario {
+    private String nome;
+    private String email;
+    private String senha;
+    private String telefone;
+    private boolean ativo;
+    private final int id;
+    private final String cpf;
+    private static int proximoId = 1;
+    private final LocalDate dataCadastro;
+    private final List<Notificacao> notificacoes = new ArrayList<>();
+    
+    protected Usuario(String nome, String email, String senha, String cpf) {
+        this.id = proximoId++; // ja prepara o proximo
+        this.dataCadastro = LocalDate.now();
+        this.cpf = cpf;
+        setNome(nome);
+        setEmail(email);
+        validarSenha(senha);
+        this.senha = senha;
+        if (cpf == null || cpf.isBlank()) {
+        throw new DadosInvalidosException("CPF é obrigatório.");
+        }
+        this.cpf = cpf;
+        this.ativo = true;
+    }    
+
+    public void alterarSenha(String senhaAtual, String novaSenha) {
+        if (!this.senha.equals(senhaAtual))
+            throw new DadosInvalidosException("Senha atual errada");
+        if (novaSenha.length() < 6)
+            throw new DadosInvalidosException("A nova senha deve ter ao menos 6 caracteres ");
+        this.senha = novaSenha;
+    }
+        
+    public boolean autenticar(String email, String senha) {
+        return ativo && this.email.equalsIgnoreCase(email) && this.senha.equals(senha);
+    }
+    private void validarSenha(String senha) {
+        if (senha == null || senha.length() < Constantes.TAMANHO_MINIMO_SENHA) {
+            throw new DadosInvalidosException("A senha deve ter ao menos "
+                    + Constantes.TAMANHO_MINIMO_SENHA + " caracteres.");
+        }
+    }
+    public void receberNotificacao(Notificacao notificacao) {
+    notificacoes.add(notificacao);
+}
+
+public boolean jaRecebeu(String mensagem) {
+    for (Notificacao n : notificacoes) {
+        if (n.getMensagem().equals(mensagem)) return true;
+    }
+    return false;
+}
+
+public int getQuantidadeNaoLidas() {
+    int total = 0;
+    for (Notificacao n : notificacoes) {
+        if (!n.isLida()) total++;
+    }
+    return total;
+}
+
+public void marcarTodasComoLidas() {
+    for (Notificacao n : notificacoes) {
+        n.marcarComoLida();
+    }
+}
+
+public List<Notificacao> getNotificacoes() {
+    return Collections.unmodifiableList(notificacoes);
+}
+
+    protected void desativar(){ //apenas o administrador pode modificar
+        this.ativo = false; 
+    }
+    protected void ativar(){ 
+        this.ativo = true; 
+    }
+
+    public abstract void exibirMenu();
+    public abstract String getTipo();
+    public abstract boolean podeAprovarAdocao();
+    public abstract boolean podeAlterarDadosMedicos();
+
+    public String getNome() {
+    return nome; 
+    }
+    public void setNome(String nome) {
+        if (nome == null || nome.isEmpty()){
+        throw new DadosInvalidosException("Nome Invalido");
+        }
+        this.nome = nome;   
+    }
+    public String getEmail() {
+    return email; 
+    }
+
+    public void setEmail(String email) {
+        if (!Validador.emailValido(email)){
+        throw new DadosInvalidosException("E-mail inválido.");
+        }
+        this.email = email;
+    }
+
+    public void desativar() {
+        this.ativo = false; 
+    }
+    public void ativar() { 
+        this.ativo = true; 
+    }
+
+    public int getId() {
+    return id; 
+    }
+    public String getCpf() { 
+    return cpf; 
+    }
+    public String getTelefone() { 
+    return telefone; 
+    }
+    public void setTelefone(String telefone) {
+        this.telefone = telefone; 
+    }
+    public LocalDate getDataCadastro() {
+    return dataCadastro; 
+    }
+    public boolean isAtivo() {
+    return ativo; 
+    }
+    @Override
+    public String toString() {
+    return String.format("%02d | %-20s | %-13s | %s",
+            id, nome, getTipo(), ativo ? "Ativo" : "Inativo");
+    }
+}

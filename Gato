@@ -1,0 +1,33 @@
+package abrigo.modelo;
+
+import java.time.LocalDate;
+
+public class Gato extends Animal {
+    private boolean castrado;
+    private boolean aceitaOutrosAnimais;
+
+    public Gato(String nome, String raca, int idade, Porte porte,
+                LocalDate dataResgate, boolean castrado) {
+        super(nome, raca, idade, porte, dataResgate);
+        this.castrado = castrado;
+        this.aceitaOutrosAnimais = true;
+    }
+
+    public boolean isCastrado() { return castrado; }
+    public void setCastrado(boolean castrado) { this.castrado = castrado; }
+    public boolean isAceitaOutrosAnimais() { return aceitaOutrosAnimais; }
+    public void setAceitaOutrosAnimais(boolean aceita) { this.aceitaOutrosAnimais = aceita; }
+
+    @Override
+    public String getEspecie() { return "Gato"; }
+
+    @Override
+    public String emitirSom() { return "Miau!"; }
+
+    @Override
+    public String getCuidadosEspecificos() {
+        String texto = "Caixa de areia, arranhador e vacinas anuais (V4 e antirrábica).";
+        if (!castrado) texto += " Recomenda-se castração.";
+        return texto;
+    }
+}
